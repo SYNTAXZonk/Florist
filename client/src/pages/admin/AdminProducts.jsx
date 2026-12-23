@@ -3,6 +3,7 @@ import { get, post, put, del, uploadImage } from '../../api.js'
 import { Plus, Pencil, Trash2, X } from 'lucide-react'
 import { formatRupiah } from '../../utils.js'
 import MediaPicker from '../../components/MediaPicker.jsx'
+import { useBrandName } from '../../hooks/useBrandName.js'
 
 const empty = {
   name: '', slug: '', categoryId: '', price: '', discountPrice: '', description: '', metaTitle: '', metaDescription: '',
@@ -27,6 +28,7 @@ export default function AdminProducts() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const brand = useBrandName()
   const [showMedia, setShowMedia] = useState(false)
 
   async function load() {
@@ -142,7 +144,7 @@ export default function AdminProducts() {
 
               <div className="field full">
                 <label>Judul SEO produk (opsional)</label>
-                <input value={form.metaTitle} onChange={e => setForm({...form, metaTitle:e.target.value})} maxLength={160} placeholder={`${form.name || 'Nama produk'} | Bunga Harum Florist`} />
+                <input value={form.metaTitle} onChange={e => setForm({...form, metaTitle:e.target.value})} maxLength={160} placeholder={`${form.name || 'Nama produk'} | ${brand}`} />
                 <p className="field-hint">Kosongkan untuk otomatis: <em>[Nama Produk] | [Brand]</em>. Ideal 40–60 karakter.</p>
               </div>
               <div className="field full">

@@ -1,6 +1,7 @@
 import { NavLink, Outlet, Navigate, Link, useLocation } from 'react-router-dom'
 import { LayoutDashboard, Package, FolderTree, Tag, MapPin, Star, MessageSquareQuote, Settings, LogOut, Store, Flower2 } from 'lucide-react'
 import { useAdminAuth } from '../../adminAuth.jsx'
+import { useBrandName } from '../../hooks/useBrandName.js'
 import Seo from '../../components/Seo.jsx'
 
 const nav = [
@@ -16,6 +17,7 @@ const nav = [
 
 export default function AdminLayout() {
   const { admin, loading, logout } = useAdminAuth()
+  const brand = useBrandName()
   const location = useLocation()
 
   if (loading) {
@@ -40,7 +42,7 @@ export default function AdminLayout() {
         <div className="admin-sidebar-top">
           <Link to="/" className="admin-brand">
             <span className="admin-brand-mark" aria-hidden="true"><Flower2 size={18} /></span>
-            <span className="admin-brand-text">Bunga Harum <span>Admin</span></span>
+            <span className="admin-brand-text">{brand} <span>Admin</span></span>
           </Link>
           <div className="admin-user-row">
             <span className="admin-avatar" aria-hidden="true">{(admin.name || admin.email || 'A').charAt(0).toUpperCase()}</span>

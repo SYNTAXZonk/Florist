@@ -7,6 +7,7 @@ import {
   safeImageSrc, DEFAULT_WA_ORDER_TEMPLATE, DEFAULT_WA_INQUIRY_TEMPLATE, WA_PLACEHOLDERS, renderWaTemplate,
 } from '../../utils.js'
 import MediaPicker from '../../components/MediaPicker.jsx'
+import { DEFAULT_BRAND } from '../../seo.js'
 
 const TEXT_FIELDS = [
   { key: 'brandName', label: 'Nama brand', max: 120 },
@@ -164,7 +165,7 @@ export default function AdminSettings() {
     )
   }
 
-  const brand = form.brandName || 'Bunga Harum Florist'
+  const brand = form.brandName || DEFAULT_BRAND
   const preview = resolvedTheme(form)
   const themePreviewStyle = previewVars(preview)
   const titleLen = (form.seoTitle || '').length

@@ -3,7 +3,7 @@ import {
   formatRupiah, publicImageUrl, waChatUrl, renderWaTemplate,
   DEFAULT_WA_INQUIRY_TEMPLATE,
 } from '../utils.js'
-import { siteBase } from '../seo.js'
+import { siteBase, DEFAULT_BRAND } from '../seo.js'
 
 export default function ProductCard({ product, whatsapp, settings, index = 0 }) {
   const img = product.images?.[0]?.url
@@ -12,7 +12,7 @@ export default function ProductCard({ product, whatsapp, settings, index = 0 }) 
   const phone = settings?.whatsapp || whatsapp
   const inquiryTemplate = String(settings?.waInquiryTemplate || '').trim() || DEFAULT_WA_INQUIRY_TEMPLATE
   const inquiryMessage = renderWaTemplate(inquiryTemplate, {
-    brand: settings?.brandName || 'Bunga Harum Florist',
+    brand: settings?.brandName || DEFAULT_BRAND,
     product: product.name,
     category: product.category?.name || '',
     price: formatRupiah(effectivePrice),

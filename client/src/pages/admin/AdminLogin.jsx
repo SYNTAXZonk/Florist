@@ -3,10 +3,12 @@ import { Navigate, useNavigate, Link } from 'react-router-dom'
 import { Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react'
 import { post } from '../../api.js'
 import { useAdminAuth } from '../../adminAuth.jsx'
+import { useBrandName } from '../../hooks/useBrandName.js'
 import Seo from '../../components/Seo.jsx'
 
 export default function AdminLogin() {
   const { admin, login, loading } = useAdminAuth()
+  const brand = useBrandName()
   const nav = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -47,7 +49,7 @@ export default function AdminLogin() {
       <div className="login-decor login-decor-3" aria-hidden="true" />
 
       <div className="admin-login-card">
-        <Link to="/" className="admin-login-brand">Bunga Harum</Link>
+        <Link to="/" className="admin-login-brand">{brand}</Link>
         <p className="section-label">Admin</p>
         <h1 className="admin-login-title">Masuk ke dashboard</h1>
         <p className="admin-login-sub">Kelola produk, kategori, dan konten situs.</p>

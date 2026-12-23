@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { get, post, put, del, uploadImage } from '../../api.js'
 import { Plus, Pencil, Trash2, X } from 'lucide-react'
 import MediaPicker from '../../components/MediaPicker.jsx'
+import { useBrandName } from '../../hooks/useBrandName.js'
 
 const empty = {
   name: '', slug: '', imageUrl: '', description: '', metaTitle: '', metaDescription: '', order: 0, active: true,
@@ -14,6 +15,7 @@ export default function AdminCategories() {
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const brand = useBrandName()
   const [showMedia, setShowMedia] = useState(false)
 
   async function load() { setItems(await get('/api/admin/categories')) }
@@ -110,7 +112,7 @@ export default function AdminCategories() {
               </div>
               <div className="field">
                 <label>Judul SEO kategori (opsional)</label>
-                <input value={form.metaTitle} onChange={e => setForm({ ...form, metaTitle: e.target.value })} maxLength={160} placeholder="Contoh: Papan Bunga Ucapan & Duka Cita | Bunga Harum Florist" />
+                <input value={form.metaTitle} onChange={e => setForm({ ...form, metaTitle: e.target.value })} maxLength={160} placeholder={`Contoh: Papan Bunga Ucapan & Duka Cita | ${brand}`} />
                 <p className="field-hint">Kosongkan untuk memakai pola otomatis: <em>Katalog [Nama Kategori] | [Brand]</em>. Ideal 40–60 karakter.</p>
               </div>
               <div className="field">
