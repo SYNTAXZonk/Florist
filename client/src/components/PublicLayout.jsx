@@ -59,7 +59,7 @@ export default function PublicLayout() {
   const s = settings || {}
   const brand = s.brandName || DEFAULT_BRAND
   const wa = waLink(s.whatsapp, '')
-  const fmtNum = (n) => Number(n || 0).toLocaleString('id-ID')
+  const fmtNum = (n) => new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(n || 0))
 
   return (
     <div className="site">

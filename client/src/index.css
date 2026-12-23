@@ -2132,7 +2132,7 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 5
 
 .product-card-image { animation: fadeIn .6s ease both; }
 
-.footer-visits { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.footer-visits { display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; white-space: nowrap; font-size: 14px; }
 .footer-visits-sep { opacity: .55; }
 .online-dot {
   width: 8px; height: 8px; border-radius: 50%; background: #43A877; flex: none;
@@ -2140,3 +2140,7 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 5
   animation: starTwinkle 1.8s ease-in-out infinite;
 }
 .footer-visits-row { display: flex; justify-content: center; padding: 20px 16px 2px; }
+@media (max-width: 520px) {
+  .footer-visits { font-size: 12px; gap: 5px; }
+  .footer-visits svg { width: 12px; height: 12px; }
+}
