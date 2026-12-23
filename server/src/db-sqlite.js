@@ -161,6 +161,14 @@ export async function initDb() {
       active INTEGER NOT NULL DEFAULT 1,
       createdAt TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS visitors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitorId TEXT NOT NULL UNIQUE,
+      visits INTEGER NOT NULL DEFAULT 1,
+      firstSeen TEXT NOT NULL DEFAULT (datetime('now')),
+      lastSeen TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Migrasi untuk database lama: tambahkan kolom SEO & warna bila belum ada.

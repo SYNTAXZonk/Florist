@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { all, get } from '../db.js';
+import crypto from 'crypto';
+import { all, get, run } from '../db.js';
 import { escapeLike, asyncHandler } from '../utils.js';
 import { attachProductRelations } from '../productRelations.js';
 
@@ -22,6 +23,60 @@ const activeProductCategories = async () => all('SELECT * FROM categories WHERE 
 
 router.get('/settings', asyncHandler(async (_req, res) => {
   res.json(await get('SELECT * FROM site_settings WHERE id = 1'));
+}));
+
+// ===== Statistik pengunjung (footer) =====
+// Pengunjung diidentifikasi cookie acak 'visitor_id' (HttpOnly, 30 hari) — tanpa IP/UA yang disimpan.
+const VISITOR_COOKIE = 'visitor_id';
+const VISITOR_ID_RE = /^[A-Za-z0-9-]{16,64}$/;
+const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
+const sqlNow = (d = new Date()) => d.toISOString().slice(0, 19).replace('T', ' ');
+
+async function touchVisitor(req, res, countVisit) {
+  const now = sqlNow();
+  let vid = typeof req.cookies?.[VISITOR_COOKIE] === 'string' ? req.cookies[VISITOR_COOKIE] : '';
+  if (!VISITOR_ID_RE.test(vid)) {
+    vid = crypto.randomUUID();
+    await run('INSERT INTO visitors (visitorId, visits, firstSeen, lastSeen) VALUES (?, 1, ?, ?)', vid, now, now);
+    const secure = process.env.COOKIE_SECURE === 'true'
+      || (process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== 'false');
+    res.cookie(VISITOR_COOKIE, vid, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 30 * 24 * 60 * 60 * 1000, secure });
+    return;
+  }
+  const existing = await get('SELECT id FROM visitors WHERE visitorId = ?', vid);
+  if (existing) {
+    if (countVisit) await run('UPDATE visitors SET visits = visits + 1, lastSeen = ? WHERE visitorId = ?', now, vid);
+    else await run('UPDATE visitors SET lastSeen = ? WHERE visitorId = ?', now, vid);
+  } else {
+    await run('INSERT INTO visitors (visitorId, visits, firstSeen, lastSeen) VALUES (?, 1, ?, ?)', vid, now, now);
+  }
+}
+
+// Kunjungan halaman (frontend memanggil saat halaman/route dimuat).
+router.post('/visits/track', asyncHandler(async (req, res) => {
+  await touchVisitor(req, res, true);
+  res.json({ ok: true });
+}));
+
+// Heartbeat saat halaman terbuka: hanya memperbarui lastSeen agar status "online" akurat.
+router.post('/visits/ping', asyncHandler(async (req, res) => {
+  await touchVisitor(req, res, false);
+  res.json({ ok: true });
+}));
+
+router.get('/visits/stats', asyncHandler(async (_req, res) => {
+  const cutoff = sqlNow(new Date(Date.now() - ACTIVE_WINDOW_MS));
+  const [total, visits, active] = await Promise.all([
+    get('SELECT COUNT(*) AS c FROM visitors'),
+    get('SELECT COALESCE(SUM(visits), 0) AS c FROM visitors'),
+    get('SELECT COUNT(*) AS c FROM visitors WHERE lastSeen >= ?', cutoff),
+  ]);
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    totalVisitors: Number(total?.c || 0),
+    totalVisits: Number(visits?.c || 0),
+    activeVisitors: Number(active?.c || 0),
+  });
 }));
 
 router.get('/categories', asyncHandler(async (_req, res) => {

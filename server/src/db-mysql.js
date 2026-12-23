@@ -199,6 +199,16 @@ export async function initDb() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
 
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS visitors (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      visitorId VARCHAR(64) NOT NULL UNIQUE,
+      visits INT NOT NULL DEFAULT 1,
+      firstSeen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      lastSeen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+
   // Migrasi untuk database lama: tambahkan kolom SEO & warna bila belum ada.
   const MYSQL_MIGRATIONS = {
     site_settings: {

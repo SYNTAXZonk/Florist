@@ -1,6 +1,6 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Menu, X, Phone, Mail, ArrowUp } from 'lucide-react'
+import { Menu, X, Phone, Mail, ArrowUp, Eye } from 'lucide-react'
 import { get } from '../api.js'
 import { waLink, safeHref, safeImageSrc } from '../utils.js'
 import { applyTheme } from '../theme.js'
@@ -19,6 +19,7 @@ export default function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [visitStats, setVisitStats] = useState(null)
   const location = useLocation()
 
   useEffect(() => { setMenuOpen(false) }, [location.pathname, location.search])
@@ -35,9 +36,30 @@ export default function PublicLayout() {
     get('/api/categories').then(setCategories).catch(() => {})
   }, [])
 
+  // Statistik pengunjung: catat kunjungan tiap halaman, heartbeat tiap menit, muat ulang statistik tiap 30 detik.
+  useEffect(() => {
+    fetch('/api/visits/track', { method: 'POST', credentials: 'include', keepalive: true }).catch(() => {})
+  }, [location.pathname])
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      fetch('/api/visits/ping', { method: 'POST', credentials: 'include', keepalive: true }).catch(() => {})
+    }, 60000)
+    return () => clearInterval(t)
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    const load = () => { get('/api/visits/stats').then((j) => { if (alive) setVisitStats(j) }).catch(() => {}) }
+    load()
+    const t = setInterval(load, 30000)
+    return () => { alive = false; clearInterval(t) }
+  }, [])
+
   const s = settings || {}
   const brand = s.brandName || DEFAULT_BRAND
   const wa = waLink(s.whatsapp, '')
+  const fmtNum = (n) => Number(n || 0).toLocaleString('id-ID')
 
   return (
     <div className="site">
@@ -128,7 +150,15 @@ export default function PublicLayout() {
         <div className="footer-watermark" aria-hidden="true">{brand}</div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} {brand}. Semua hak cipta.</span>
-          <span className="footer-bottom-note">Dibuat dengan perhatian.</span>
+          <span className="footer-visits" title="Statistik pengunjung situs">
+            <Eye size={14} aria-hidden="true" />
+            <span>{fmtNum(visitStats?.totalVisitors)} pengunjung</span>
+            <span className="footer-visits-sep" aria-hidden="true">·</span>
+            <span>{fmtNum(visitStats?.totalVisits)} kunjungan</span>
+            <span className="footer-visits-sep" aria-hidden="true">·</span>
+            <span className="online-dot" aria-hidden="true" />
+            <span>{fmtNum(visitStats?.activeVisitors)} online sekarang</span>
+          </span>
         </div>
       </footer>
 
