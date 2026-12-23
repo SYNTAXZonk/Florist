@@ -1,0 +1,12 @@
+node_modules/
+dist/
+server/dev.db*
+server/uploads/*
+!server/uploads/.gitkeep
+.env
+.env.*
+!.env.example
+
+# Artefak ekspor ke HP (folder salinan + zip), bukan bagian dari source
+florist-website/
+*.zip
