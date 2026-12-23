@@ -30,7 +30,7 @@ const COLOR_DEFAULTS = Object.fromEntries(THEME_COLORS.map((c) => [c.key, c.fall
 
 function normalize(data) {
   const base = {
-    brandName: '', tagline: '', logoUrl: '', heroTitle: '', heroSubtitle: '', heroImageUrl: '',
+    brandName: '', tagline: '', logoUrl: '', faviconUrl: '', heroTitle: '', heroSubtitle: '', heroImageUrl: '',
     heroCtaText: '', heroCtaLink: '', promoText: '', aboutTitle: '', aboutContent: '', aboutImageUrl: '',
     whatsapp: '', whatsappDisplay: '', email: '', address: '', openingHours: '', instagram: '', facebook: '',
     footerNote: '', siteUrl: '', seoTitle: '', seoDescription: '', seoKeywords: '', seoOgImageUrl: '',
@@ -245,6 +245,19 @@ export default function AdminSettings() {
                 <button type="button" className="btn btn-outline btn-sm" onClick={() => setMediaFor('logoUrl')}>Pustaka</button>
               </div>
               {safeImageSrc(form.logoUrl) && <div className="image-preview-list"><div className="image-preview-item"><img src={safeImageSrc(form.logoUrl)} alt="Pratinjau logo" /></div></div>}
+            </div>
+            <div className="field full">
+              <label>Favicon (ikon tab browser)</label>
+              <div className="image-input-row">
+                <input value={form.faviconUrl || ''} onChange={(e) => update('faviconUrl', e.target.value)} placeholder="URL favicon (PNG/WebP/SVG 32×32 / 64×64)" />
+                <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                  {uploadingKey === 'faviconUrl' ? 'Mengunggah...' : 'Upload'}
+                  <input type="file" accept="image/*" onChange={(e) => onUpload(e, 'faviconUrl')} style={{ display: 'none' }} />
+                </label>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMediaFor('faviconUrl')}>Pustaka</button>
+              </div>
+              {safeImageSrc(form.faviconUrl) && <div className="image-preview-list"><div className="image-preview-item" style={{ width: 56, height: 56 }}><img src={safeImageSrc(form.faviconUrl)} alt="Pratinjau favicon" /></div></div>}
+              <p className="field-hint">Ikon kecil di tab browser &amp; bookmark. Kosongkan untuk memakai favicon bawaan. Gambar yang diupload otomatis dioptimasi menjadi WebP.</p>
             </div>
             {TEXT_FIELDS.slice(4).map((f) => (
               <div className={`field ${f.textarea ? 'full' : ''}`} key={f.key}>
@@ -651,7 +664,7 @@ export default function AdminSettings() {
 
       <MediaPicker
         open={!!mediaFor}
-        title={`Pilih gambar — ${{ logoUrl: 'Logo', heroImageUrl: 'Gambar hero', aboutImageUrl: 'Gambar tentang', seoOgImageUrl: 'Gambar berbagi SEO' }[mediaFor] || 'Pustaka gambar'}`}
+        title={`Pilih gambar — ${{ logoUrl: 'Logo', faviconUrl: 'Favicon', heroImageUrl: 'Gambar hero', aboutImageUrl: 'Gambar tentang', seoOgImageUrl: 'Gambar berbagi SEO' }[mediaFor] || 'Pustaka gambar'}`}
         onClose={() => setMediaFor(null)}
         onSelect={(url) => {
           const value = typeof url === 'string' ? url : url?.[0] || ''

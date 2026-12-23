@@ -57,6 +57,7 @@ const SETTINGS_TEXT = {
 };
 const SETTINGS_OTHER = {
   logoUrl: ['Logo', asImageUrl],
+  faviconUrl: ['Favicon', asImageUrl],
   heroImageUrl: ['Gambar hero', asImageUrl],
   aboutImageUrl: ['Gambar tentang', asImageUrl],
   heroCtaLink: ['Tautan tombol hero', (v) => asUrl(v, 'Tautan tombol hero', safeLink)],

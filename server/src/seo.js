@@ -158,6 +158,7 @@ function buildHead({ settings, base, title, description, keywords, robots, canon
   const imageAbs = absoluteUrl(base, image) || absoluteUrl(base, settings.seoOgImageUrl) || absoluteUrl(base, settings.heroImageUrl);
   const twitter = str(settings.seoTwitterHandle);
   const themeColor = str(settings.themePrimary, '#2F5D4E');
+  const faviconAbs = absoluteUrl(base, settings.faviconUrl);
   const lines = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
@@ -166,6 +167,7 @@ function buildHead({ settings, base, title, description, keywords, robots, canon
     `<link rel="canonical" href="${esc(canonical)}" />`,
     `<meta name="application-name" content="${esc(brand)}" />`,
     `<meta name="theme-color" content="${esc(themeColor)}" />`,
+    faviconAbs ? `<link rel="icon" href="${esc(faviconAbs)}" />` : `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`,
     `<meta property="og:locale" content="id_ID" />`,
     `<meta property="og:site_name" content="${esc(brand)}" />`,
     `<meta property="og:type" content="${esc(type)}" />`,
@@ -458,6 +460,14 @@ export async function buildRobots(req) {
   ].join('\n');
 }
 
+function manifestIcon(settings) {
+  const fav = str(settings.faviconUrl);
+  if (!fav) return { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' };
+  const ext = fav.split('?')[0].split('.').pop().toLowerCase();
+  const type = ext === 'svg' ? 'image/svg+xml' : ext === 'webp' ? 'image/webp' : ext === 'png' ? 'image/png' : (ext === 'jpg' || ext === 'jpeg') ? 'image/jpeg' : undefined;
+  return { src: fav, sizes: 'any', ...(type ? { type } : {}), purpose: 'any' };
+}
+
 export async function buildManifest() {
   const settings = (await get('SELECT * FROM site_settings WHERE id = 1')) || {};
   const brand = str(settings.brandName, DEFAULT_BRAND);
@@ -473,9 +483,7 @@ export async function buildManifest() {
     display: 'standalone',
     background_color: str(settings.themeBackground, '#FAF8F4'),
     theme_color: str(settings.themePrimary, '#2F5D4E'),
-    icons: [
-      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-    ],
+    icons: [manifestIcon(settings)],
   };
 }
 
@@ -485,6 +493,7 @@ export function injectHtml(template, headHtml, noscript) {
     .replace(/<title>[\s\S]*?<\/title>/i, '')
     .replace(/<meta\s+name=["']description["'][^>]*>/i, '')
     .replace(/<meta\s+name=["']theme-color["'][^>]*>/gi, '')
+    .replace(/<link\s+rel=["']icon["'][^>]*>/gi, '')
     .replace(/<script\s+id=["']seo-jsonld["'][\s\S]*?<\/script>/i, '');
   html = html.replace('</head>', `  ${headHtml}\n  </head>`);
   if (noscript) {

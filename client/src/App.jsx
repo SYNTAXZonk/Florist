@@ -28,14 +28,31 @@ function ScrollToTop() {
   return null
 }
 
+function applyFavicon(url) {
+  const clean = String(url || '').trim().replace(/["'<>\\s]/g, '')
+  let link = document.querySelector('link[rel="icon"]')
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'icon'
+    document.head.appendChild(link)
+  }
+  if (clean) {
+    link.href = clean
+    link.removeAttribute('type')
+  } else {
+    link.href = '/favicon.svg'
+    link.type = 'image/svg+xml'
+  }
+}
+
 export default function App() {
   useReveal()
 
   // Muat palet warna dari pengaturan admin sekali di awal, dan dengar pembaruan live dari panel admin.
   useEffect(() => {
     let active = true
-    get('/api/settings').then((s) => { if (active) applyTheme(s) }).catch(() => {})
-    const onTheme = (e) => applyTheme(e.detail || {})
+    get('/api/settings').then((s) => { if (active) { applyTheme(s); applyFavicon(s?.faviconUrl) } }).catch(() => {})
+    const onTheme = (e) => { applyTheme(e.detail || {}); applyFavicon(e.detail?.faviconUrl) }
     window.addEventListener('florist:theme', onTheme)
     return () => {
       active = false
