@@ -2103,3 +2103,31 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 5
   .reviews-marquee { overflow-x: auto; }
   .hero-floats { display: none; }
 }
+
+/* ===== Frontend polish round 2: header scroll, footer watermark, sticky order ===== */
+.header { transition: box-shadow .3s ease; }
+.header-inner { transition: min-height .3s ease, padding .3s ease; }
+.header.is-scrolled { box-shadow: 0 14px 34px -18px rgba(35, 40, 36, .35); }
+.header.is-scrolled .header-inner { min-height: 60px; padding: 6px 0; }
+
+.footer-watermark {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(3.2rem, 11vw, 8.5rem);
+  line-height: .95;
+  text-align: center;
+  padding: 10px 16px 0;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--green) 38%, transparent);
+  user-select: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (min-width: 901px) {
+  .product-order-sticky { position: sticky; top: 104px; }
+}
+
+.benefit-icon { transition: transform .3s cubic-bezier(.22, .61, .36, 1), background .3s ease, color .3s ease; }
+.benefit-item:hover .benefit-icon { transform: rotate(-6deg) scale(1.1); }
+
+.product-card-image { animation: fadeIn .6s ease both; }

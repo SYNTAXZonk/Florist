@@ -18,12 +18,13 @@ export default function PublicLayout() {
   const [categories, setCategories] = useState([])
   const [menuOpen, setMenuOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
 
   useEffect(() => { setMenuOpen(false) }, [location.pathname, location.search])
 
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600)
+    const onScroll = () => { setShowTop(window.scrollY > 600); setScrolled(window.scrollY > 24) }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -50,7 +51,7 @@ export default function PublicLayout() {
         </div>
       </div>
 
-      <header className="header">
+      <header className={`header${scrolled ? ' is-scrolled' : ''}`}>
         <div className="container header-inner">
           <Link to="/" className="brand" aria-label={brand}>
             {safeImageSrc(s.logoUrl) ? <img src={safeImageSrc(s.logoUrl)} alt={brand} className="brand-logo" /> : <span className="brand-wordmark">{brand}</span>}
@@ -124,6 +125,7 @@ export default function PublicLayout() {
             </ul>
           </div>
         </div>
+        <div className="footer-watermark" aria-hidden="true">{brand}</div>
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} {brand}. Semua hak cipta.</span>
           <span className="footer-bottom-note">Dibuat dengan perhatian.</span>

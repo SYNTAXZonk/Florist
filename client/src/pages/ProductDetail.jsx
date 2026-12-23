@@ -181,7 +181,7 @@ export default function ProductDetail() {
             </div>
           )}
 
-          <div className="product-reveal" data-reveal style={{ '--reveal-delay': 5 }}>
+          <div className="product-reveal product-order-sticky" data-reveal style={{ '--reveal-delay': 5 }}>
             <WhatsAppOrderForm key={product.id} product={product} settings={settings} />
           </div>
 
