@@ -147,9 +147,7 @@ export default function PublicLayout() {
             </ul>
           </div>
         </div>
-        <div className="footer-watermark" aria-hidden="true">{brand}</div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} {brand}. Semua hak cipta.</span>
+        <div className="footer-visits-row">
           <span className="footer-visits" title="Statistik pengunjung situs">
             <Eye size={14} aria-hidden="true" />
             <span>{fmtNum(visitStats?.totalVisitors)} pengunjung</span>
@@ -159,6 +157,11 @@ export default function PublicLayout() {
             <span className="online-dot" aria-hidden="true" />
             <span>{fmtNum(visitStats?.activeVisitors)} online sekarang</span>
           </span>
+        </div>
+        <div className="footer-watermark" aria-hidden="true">{brand}</div>
+        <div className="container footer-bottom">
+          <span>© {new Date().getFullYear()} {brand}. Semua hak cipta.</span>
+          <span className="footer-bottom-note">Dibuat dengan perhatian.</span>
         </div>
       </footer>
 

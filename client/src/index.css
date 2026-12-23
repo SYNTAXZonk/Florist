@@ -2139,3 +2139,4 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 5
   box-shadow: 0 0 0 3px color-mix(in srgb, #43A877 22%, transparent);
   animation: starTwinkle 1.8s ease-in-out infinite;
 }
+.footer-visits-row { display: flex; justify-content: center; padding: 20px 16px 2px; }
