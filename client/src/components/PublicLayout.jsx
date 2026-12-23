@@ -1,6 +1,6 @@
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Menu, X, Phone, Mail } from 'lucide-react'
+import { Menu, X, Phone, Mail, ArrowUp } from 'lucide-react'
 import { get } from '../api.js'
 import { waLink, safeHref, safeImageSrc } from '../utils.js'
 import { applyTheme } from '../theme.js'
@@ -17,9 +17,17 @@ export default function PublicLayout() {
   const [settings, setSettings] = useState(null)
   const [categories, setCategories] = useState([])
   const [menuOpen, setMenuOpen] = useState(false)
+  const [showTop, setShowTop] = useState(false)
   const location = useLocation()
 
   useEffect(() => { setMenuOpen(false) }, [location.pathname, location.search])
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     get('/api/settings').then((data) => { setSettings(data); applyTheme(data) }).catch(() => {})
@@ -121,6 +129,18 @@ export default function PublicLayout() {
           <span className="footer-bottom-note">Dibuat dengan perhatian.</span>
         </div>
       </footer>
+
+      <button
+        type="button"
+        className={`scroll-top-btn${showTop ? ' is-visible' : ''}`}
+        aria-label="Kembali ke atas"
+        onClick={() => {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+        }}
+      >
+        <ArrowUp size={18} />
+      </button>
 
       <a className="floating-wa" href={wa} target="_blank" rel="noreferrer" aria-label="Pesan via WhatsApp">
         <Phone size={20} />

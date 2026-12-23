@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { ArrowRight, Truck, Clock3, Palette, Flower2, MapPin, Sparkle, HeartHandshake, MessageCircle } from 'lucide-react'
 import { get } from '../api.js'
-import { waLink, safeHref, safeImageSrc } from '../utils.js'
+import { waLink, safeHref, safeImageSrc, formatRupiah } from '../utils.js'
 import ProductCard from '../components/ProductCard.jsx'
 import Seo from '../components/Seo.jsx'
 import { siteBase, businessJsonLd, websiteJsonLd, truncate, DEFAULT_BRAND, DEFAULT_TAGLINE, DEFAULT_KEYWORDS } from '../seo.js'
@@ -21,7 +21,7 @@ export default function Home() {
 
   useEffect(() => {
     get('/api/home').then(setData).catch(() => {})
-    get('/api/reviews').then(r => setReviews(r.slice(0, 3))).catch(() => {})
+    get('/api/reviews').then(r => setReviews(r.slice(0, 8))).catch(() => {})
   }, [])
 
   const s = data?.settings || settings || {}
@@ -34,6 +34,11 @@ export default function Home() {
   const homeTitle = s.seoTitle || `${brand} — ${s.tagline || DEFAULT_TAGLINE}`
   const homeDescription = truncate(s.seoDescription || s.heroSubtitle || s.tagline || DEFAULT_TAGLINE, 160)
   const homeKeywords = s.seoKeywords || `${brand}, ${DEFAULT_KEYWORDS}`
+  const avgRating = reviews.length ? reviews.reduce((a, r) => a + (r.rating || 5), 0) / reviews.length : 0
+  const starCount = Math.max(0, Math.min(5, Math.round(avgRating)))
+  const marqueeItems = [...categories.map(c => c.name), ...benefits.slice(0, 2).map(b => b.title)].filter(Boolean)
+  const marqueeList = marqueeItems.length ? marqueeItems : ['Papan Bunga', 'Buket Bunga', 'Standing Flower', 'Bunga Meja', 'Karangan Bunga', 'Custom Ucapan']
+  const floatProducts = featured.filter(p => safeImageSrc(p.images?.[0]?.url)).slice(0, 2)
 
   return (
     <>
@@ -71,11 +76,37 @@ export default function Home() {
             </a>
             <Link className="btn btn-outline hero-btn-outline" to="/katalog">Lihat katalog</Link>
           </div>
+          {reviews.length > 0 && (
+            <div className="hero-trust hero-rise" style={{ '--rise-delay': '0.64s' }}>
+              <span className="hero-stars" aria-hidden="true">{'★'.repeat(starCount)}{'☆'.repeat(5 - starCount)}</span>
+              <span>{avgRating.toFixed(1)} dari {reviews.length} ulasan pelanggan</span>
+            </div>
+          )}
         </div>
+        {floatProducts.length > 0 && (
+          <div className="hero-floats" aria-hidden="true">
+            {floatProducts.map((p, i) => (
+              <Link key={p.id} to={`/produk/${p.slug}`} className={`hero-float-card hero-float-${i + 1}`} tabIndex={-1}>
+                <img src={safeImageSrc(p.images[0].url)} alt="" loading="lazy" decoding="async" />
+                <span className="hero-float-name">{p.name}</span>
+                <span className="hero-float-price">{formatRupiah(p.discountPrice || p.price)}</span>
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="hero-scroll-cue hero-rise" style={{ '--rise-delay': '0.85s' }} aria-hidden="true">
           <span />
         </div>
       </section>
+
+      {/* Marquee layanan */}
+      <div className="marquee-strip" aria-label="Layanan dan koleksi kami">
+        <div className="marquee-track">
+          {[...marqueeList, ...marqueeList].map((t, i) => (
+            <span key={i} className="marquee-item" aria-hidden={i >= marqueeList.length}>{t}<Flower2 size={14} aria-hidden="true" /></span>
+          ))}
+        </div>
+      </div>
 
       {/* Category strip */}
       {categories.length > 0 && (
@@ -179,16 +210,18 @@ export default function Home() {
                 <h2>Kata mereka setelah menerima rangkaian</h2>
               </div>
             </div>
-            <div className="reviews-grid">
-              {reviews.map((r, i) => (
-                <article key={r.id} className="review-card" data-reveal style={{ '--reveal-delay': i }}>
-                  <div className="review-stars" aria-label={`${r.rating} dari 5`}>
-                    {'★'.repeat(r.rating || 5)}{'☆'.repeat(5 - (r.rating || 5))}
-                  </div>
-                  <p className="review-content">“{r.content}”</p>
-                  <p className="review-name">{r.name}</p>
-                </article>
-              ))}
+            <div className="reviews-marquee" data-reveal>
+              <div className="reviews-track">
+                {[...reviews, ...reviews].map((r, i) => (
+                  <article key={`${r.id}-${i}`} className="review-card review-marquee-card" aria-hidden={i >= reviews.length}>
+                    <div className="review-stars" aria-label={`${r.rating} dari 5`}>
+                      {'★'.repeat(r.rating || 5)}{'☆'.repeat(5 - (r.rating || 5))}
+                    </div>
+                    <p className="review-content">“{r.content}”</p>
+                    <p className="review-name">{r.name}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>

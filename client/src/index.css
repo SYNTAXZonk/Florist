@@ -2027,3 +2027,79 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   [data-reveal] { opacity: 1 !important; animation: none !important; transform: none !important; }
   .hero-image, .hero::after, .hero-media::after, .topbar::after, .login-decor, .cta-banner, .floating-wa::before { animation: none !important; }
 }
+
+/* ===== Frontend polish: hero floats, marquee, reviews track, scroll-top ===== */
+::selection { background: var(--green); color: var(--on-primary, #fff); }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 55%, var(--paper)) var(--paper); }
+
+.section-heading h2 { position: relative; padding-bottom: 14px; }
+.section-heading h2::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 56px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--terracotta), var(--green));
+}
+
+.product-card { transition: transform .35s cubic-bezier(.22, .61, .36, 1); }
+.product-card:hover { transform: translateY(-4px); }
+.product-card-image-wrap:hover .product-card-image { transform: scale(1.06); }
+
+.hero-trust { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: #EDEBE6; font-size: 14px; }
+.hero-stars { color: #E9B872; letter-spacing: 2px; font-size: 16px; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
+
+.hero-floats { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.hero-float-card {
+  pointer-events: auto; position: absolute; width: 170px; background: #FFFDF9; border-radius: 8px;
+  padding: 8px 8px 10px; box-shadow: 0 24px 44px -18px rgba(25, 30, 26, .5);
+  display: flex; flex-direction: column; gap: 2px; text-decoration: none;
+  animation: floatSlow 7s ease-in-out infinite;
+  transition: box-shadow .3s ease;
+}
+.hero-float-card:hover { box-shadow: 0 30px 54px -18px rgba(25, 30, 26, .6); }
+.hero-float-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; }
+.hero-float-name {
+  font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.35; margin-top: 6px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hero-float-price { font-size: 12px; font-weight: 600; color: var(--green); }
+.hero-float-1 { right: 6%; top: 20%; }
+.hero-float-2 { right: 20%; bottom: 12%; width: 150px; animation-delay: 1.6s; }
+@media (max-width: 1100px) { .hero-floats { display: none; } }
+
+.marquee-strip {
+  overflow: hidden; background: var(--green-dark); color: var(--on-primary, #fff); padding: 14px 0;
+  border-block: 1px solid color-mix(in srgb, var(--on-primary, #fff) 18%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marqueeMove 34s linear infinite; }
+.marquee-strip:hover .marquee-track { animation-play-state: paused; }
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 14px; padding: 0 22px; white-space: nowrap;
+  font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+}
+.marquee-item svg { color: #E9B872; flex: none; }
+@keyframes marqueeMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.reviews-marquee {
+  overflow: hidden; padding: 4px 2px 12px; margin: 0 -2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.reviews-track { display: flex; gap: 24px; width: max-content; animation: marqueeMove 60s linear infinite; }
+.reviews-marquee:hover .reviews-track { animation-play-state: paused; }
+.review-marquee-card { width: 340px; flex: none; }
+@media (max-width: 640px) { .review-marquee-card { width: 280px; } }
+
+.scroll-top-btn {
+  position: fixed; left: 24px; bottom: 24px; z-index: 90; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--white); color: var(--green-dark); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 24px -12px rgba(35, 40, 36, .4);
+  opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease, background .2s ease, color .2s ease;
+}
+.scroll-top-btn.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.scroll-top-btn:hover { background: var(--green); color: var(--on-primary, #fff); }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .reviews-track { animation: none !important; }
+  .reviews-marquee { overflow-x: auto; }
+  .hero-floats { display: none; }
+}
