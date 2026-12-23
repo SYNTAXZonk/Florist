@@ -5,7 +5,7 @@ Selesai dibuat dan berjalan lokal:
 - Frontend React (Vite) di `client/` — publik + admin, build produksi sukses
 - Backend Express di `server/`
 - Database default: **SQLite** (`server/dev.db`), driver async
-- Opsi deploy: **MySQL** lewat `DB_DRIVER=mysql` + koneksi di `.env` (kode siap, belum diuji runtime)
+- Opsi deploy: **MySQL/MariaDB** lewat `DB_DRIVER=mysql` + koneksi di `.env` (**sudah diuji runtime** di MariaDB 10.11 VPS — seed, login, API semua berfungsi)
 - Seed awal (async, portable): admin + 4 kategori + 3 tema + 6 kota + 8 produk + 4 keunggulan + 3 ulasan
 - API lokal sehat: `GET /api/health`
 - Login admin sukses via cookie HttpOnly + Bearer fallback
@@ -106,7 +106,7 @@ Verifikasi:
 Catatan:
 - Skor Lighthouse/PageSpeed 100 belum bisa diukur di environment ini karena tidak ada Chromium/Playwright. SEO teknis dan on-page sudah lengkap; setelah deploy isi `URL situs` dan jalankan Lighthouse untuk konfirmasi skor.
 - Injeksi meta HTML awal & sitemap dinamis hanya aktif saat frontend diakses lewat Express (setelah `npm run build`); di Vite dev meta diperbarui oleh React dan rute SEO diproxy ke backend.
-- MySQL runtime tetap belum diuji; migrasi kolom baru sudah ditulis untuk kedua driver.
+- MySQL/MariaDB **sudah diuji runtime** pada 23 Des 2026 (MariaDB 10.11 VPS): seed dari jarak jauh berhasil (11 tabel), aplikasi jalan penuh di atasnya (health, settings, login admin, API produk). Migrasi kolom sudah ditulis untuk kedua driver.
 
 ## Hardening keamanan putaran 2 (selesai)
 
@@ -171,7 +171,7 @@ Sisa risiko (rekomendasi lanjutan):
 - Token admin masih di `localStorage` → **sudah diperbaiki di putaran 2 (cookie HttpOnly)**.
 - Rate limiter in-memory (per-proses), cukup untuk single instance.
 - File upload masih disk lokal.
-- MySQL belum diuji runtime karena tidak ada server MySQL di mesin ini.
+- MySQL/MariaDB sudah diuji runtime pada 23 Des 2026 terhadap MariaDB 10.11 di VPS sungguhan.
 - CSP masih mengizinkan `'unsafe-inline'` untuk script/style.
 
 ## Cara pakai cepat

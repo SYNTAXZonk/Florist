@@ -122,7 +122,7 @@ Catatan:
 - Di production (`NODE_ENV=production`), server menolak start bila `JWT_SECRET` kosong, terlalu pendek, atau masih placeholder.
 - MySQL/MariaDB perlu InnoDB (default) karena relasi memakai foreign key. Kolom `order` di-quote dengan backtick sehingga aman di MySQL maupun SQLite.
 - File upload disimpan lokal di folder `server/uploads/`. Untuk produksi, sebaiknya pindahkan ke object storage (S3/Cloudinary) atau mount volume persisten.
-- **MySQL belum diuji runtime di mesin pengembangan ini** (tidak ada server MySQL lokal). Query sudah ditulis portable, tetapi lakukan smoke test setelah deploy.
+- **MySQL/MariaDB sudah diuji runtime** (23 Des 2026) pada MariaDB 10.11 di VPS production: seed (11 tabel + admin + data contoh), health check, settings publik, login admin, dan API produk — semua berfungsi. Kode driver juga menoleransi user yang tidak punya izin `CREATE DATABASE` (database dibuat manual lewat panel hosting, mis. cPanel).
 
 ## API ringkas
 
@@ -167,7 +167,7 @@ Sisa risiko yang perlu diketahui:
 - Rate limit disimpan di memori proses; untuk multi-instance gunakan store bersama (Redis).
 - File upload masih di disk lokal; gunakan object storage di production.
 - Jalankan di belakang HTTPS/reverse proxy di production (cookie `Secure` butuh HTTPS).
-- MySQL belum diverifikasi terhadap server MySQL sungguhan di mesin ini.
+- MySQL/MariaDB sudah diverifikasi terhadap server sungguhan (MariaDB 10.11); tetap lakukan smoke test CRUD/upload setelah deploy production.
 - CSP frontend saat ini masih mengizinkan `'unsafe-inline'` untuk script/style (bawaan setup Vite/CSS inline); perketat bila memungkinkan di masa depan.
 - Skor Lighthouse 100 belum diukur di browser pada environment ini (tidak ada Chromium); verifikasi dilakukan lewat HTML server, API, dan build. Setelah deploy, jalankan Lighthouse/PageSpeed Insights dan isi `URL situs` agar canonical/sitemap memakai domain final.
 
